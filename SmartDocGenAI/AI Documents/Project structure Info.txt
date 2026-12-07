@@ -1,0 +1,19 @@
+************
+SmartDocGenAI.Web
+ASP.NET Core MVC
+	- Application
+	- Infrastructure
+  
+ SmartDocGenAI.Infrastructure
+	- Application
+	- Domain
+  
+ SmartDocGenAI.Application
+	- Domain
+  
+ SmartDocGenAI.Domain
+	- No project references
+
+==========
+	we'll create the AI foundation inside SmartDocGenAI.Application 
+	and implement the Gemma integration inside SmartDocGenAI.Infrastructure.
