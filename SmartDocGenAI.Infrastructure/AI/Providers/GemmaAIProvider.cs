@@ -117,7 +117,10 @@ namespace SmartDocGenAI.Infrastructure.AI.Providers
                 generatedTokens++;
             }
 
-            return response.ToString().Trim();
+            return response
+             .ToString()
+             .Replace("▁", " ")
+             .Trim();
         }
 
         public void Dispose()
