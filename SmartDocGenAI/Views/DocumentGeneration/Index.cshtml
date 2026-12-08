@@ -258,29 +258,89 @@
                                 Document Type
                             </label>
 
+
                             <select asp-for="DocumentType"
                                     class="form-select"
                                     required>
 
                                 <option value="">Select document type</option>
 
-                                <option value="Project Proposal">
-                                    Project Proposal
-                                </option>
+                                <optgroup label="Project Management">
+                                    <option value="Project Proposal">Project Proposal</option>
+                                    <option value="Project Plan">Project Plan</option>
+                                    <option value="Project Report">Project Report</option>
+                                    <option value="Project Status Report">Project Status Report</option>
+                                    <option value="Project Feasibility Study">Project Feasibility Study</option>
+                                    <option value="Project Closure Report">Project Closure Report</option>
+                                    <option value="Project Implementation Plan">Project Implementation Plan</option>
+                                </optgroup>
 
-                                <option value="Business Requirements Document (BRD)">
-                                    Business Requirements Document (BRD)
-                                </option>
+                                <optgroup label="Business Analysis">
+                                    <option value="Business Requirements Document (BRD)">Business Requirements Document (BRD)</option>
+                                    <option value="Business Proposal">Business Proposal</option>
+                                    <option value="Business Case">Business Case</option>
+                                    <option value="Feasibility Study">Feasibility Study</option>
+                                    <option value="Business Process Document">Business Process Document</option>
+                                    <option value="Gap Analysis Report">Gap Analysis Report</option>
+                                </optgroup>
 
-                                <option value="Software Requirements Specification (SRS)">
-                                    Software Requirements Specification (SRS)
-                                </option>
+                                <optgroup label="Software Development">
+                                    <option value="Software Requirements Specification (SRS)">Software Requirements Specification (SRS)</option>
+                                    <option value="Software Design Document (SDD)">Software Design Document (SDD)</option>
+                                    <option value="Technical Documentation">Technical Documentation</option>
+                                    <option value="System Architecture Document">System Architecture Document</option>
+                                    <option value="API Documentation">API Documentation</option>
+                                    <option value="Database Design Document">Database Design Document</option>
+                                    <option value="Software Development Plan">Software Development Plan</option>
+                                </optgroup>
 
-                                <option value="Project Report">
-                                    Project Report
-                                </option>
+                                <optgroup label="Testing & Quality Assurance">
+                                    <option value="Test Plan">Test Plan</option>
+                                    <option value="Test Case Document">Test Case Document</option>
+                                    <option value="Test Execution Report">Test Execution Report</option>
+                                    <option value="Bug Report">Bug Report</option>
+                                    <option value="User Acceptance Testing (UAT) Report">User Acceptance Testing (UAT) Report</option>
+                                </optgroup>
+
+                                <optgroup label="Corporate & Administrative">
+                                    <option value="Official Letter">Official Letter</option>
+                                    <option value="Meeting Minutes">Meeting Minutes</option>
+                                    <option value="Office Memo">Office Memo</option>
+                                    <option value="Leave Application">Leave Application</option>
+                                    <option value="Annual Report">Annual Report</option>
+                                    <option value="Policy Document">Policy Document</option>
+                                    <option value="Standard Operating Procedure (SOP)">Standard Operating Procedure (SOP)</option>
+                                    <option value="Internal Circular">Internal Circular</option>
+                                </optgroup>
+
+                                <optgroup label="Human Resources">
+                                    <option value="Job Description">Job Description</option>
+                                    <option value="Employee Performance Evaluation">Employee Performance Evaluation</option>
+                                    <option value="Training Plan">Training Plan</option>
+                                    <option value="Employee Handbook">Employee Handbook</option>
+                                    <option value="Recruitment Plan">Recruitment Plan</option>
+                                </optgroup>
+
+                                <optgroup label="Finance & Procurement">
+                                    <option value="Budget Proposal">Budget Proposal</option>
+                                    <option value="Financial Report">Financial Report</option>
+                                    <option value="Procurement Plan">Procurement Plan</option>
+                                    <option value="Purchase Requisition">Purchase Requisition</option>
+                                    <option value="Cost-Benefit Analysis">Cost-Benefit Analysis</option>
+                                    <option value="Invoice Report">Invoice Report</option>
+                                </optgroup>
+
+                                <optgroup label="Research & Analysis">
+                                    <option value="Research Proposal">Research Proposal</option>
+                                    <option value="Research Report">Research Report</option>
+                                    <option value="Technical Feasibility Report">Technical Feasibility Report</option>
+                                    <option value="Risk Assessment Report">Risk Assessment Report</option>
+                                    <option value="Market Analysis Report">Market Analysis Report</option>
+                                    <option value="Recommendation Report">Recommendation Report</option>
+                                </optgroup>
 
                             </select>
+
 
                             <span asp-validation-for="DocumentType"
                                   class="text-danger small"></span>
@@ -310,7 +370,7 @@
 
                             <label asp-for="Description"
                                    class="form-label">
-                                Project Description
+                                Description
                             </label>
 
                             <textarea asp-for="Description"
