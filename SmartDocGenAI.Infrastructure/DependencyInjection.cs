@@ -27,13 +27,23 @@ namespace SmartDocGenAI.Infrastructure
         }
 
         public static IServiceCollection AddInfrastructure(
-              this IServiceCollection services)
+                this IServiceCollection services,
+                IConfiguration configuration)
         {
             services.AddScoped<
                 IDocumentExportService,
                 DocumentExportService>();
 
+            services.Configure<DocumentStorageOptions>(
+                configuration.GetSection("DocumentStorage"));
+
+            services.AddScoped<
+                IDocumentStorageService,
+                DocumentStorageService>();
+
             return services;
         }
+
+
     }
 }

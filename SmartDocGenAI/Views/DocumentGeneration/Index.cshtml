@@ -211,6 +211,28 @@
 </style>
 
 <div class="container-fluid document-page">
+    <form id="saveDocumentForm"
+          asp-controller="DocumentGeneration"
+          asp-action="Save"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="ProjectName"
+               id="saveProjectName" />
+
+        <input type="hidden"
+               name="DocumentType"
+               id="saveDocumentType" />
+
+        <input type="hidden"
+               name="Content"
+               id="saveDocumentContent" />
+
+    </form>
+
+
 
     <!-- Page Header -->
     <div class="page-header">
@@ -505,7 +527,12 @@
                         </div>
 
                         <div class="editor-actions">
-
+                            <button type="button"
+                                    id="btnSaveDocument"
+                                    class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                Save Document
+                            </button>
                             <button type="button"
                                     class="btn btn-export btn-word"
                                     id="exportWordButton">
@@ -723,6 +750,49 @@
                 });
 
         });
+
+
+
+                // =====================================================
+        // SAVE DOCUMENT
+        // =====================================================
+
+        document.getElementById("btnSaveDocument")
+            .addEventListener("click", function () {
+
+                // Get current editor HTML
+                const content = quill.getSemanticHTML();
+
+                // Get document information
+                const projectName =
+                    document.querySelector('[name="ProjectName"]').value;
+
+                const documentType =
+                    document.querySelector('[name="DocumentType"]').value;
+
+                if (!projectName || !documentType) {
+                    alert("Please provide Project Name and Document Type.");
+                    return;
+                }
+
+                if (!content || content.trim() === "") {
+                    alert("Please generate or enter document content first.");
+                    return;
+                }
+
+                // Populate hidden form
+                document.getElementById("saveProjectName").value =
+                    projectName;
+
+                document.getElementById("saveDocumentType").value =
+                    documentType;
+
+                document.getElementById("saveDocumentContent").value =
+                    content;
+
+                // Submit form
+                document.getElementById("saveDocumentForm").submit();
+            });
 
     </script>
 }

@@ -19,5 +19,8 @@
     <ProjectReference Include="..\SmartDocGenAI.Application\SmartDocGenAI.Application.csproj" />
     <ProjectReference Include="..\SmartDocGenAI.Domain\SmartDocGenAI.Domain.csproj" />
   </ItemGroup>
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
 
 </Project>

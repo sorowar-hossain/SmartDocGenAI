@@ -29,3 +29,129 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+
+/*layout css*/
+
+
+/* =====================================================
+   APPLICATION LAYOUT
+===================================================== */
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f5f7fb;
+    font-family: Arial, sans-serif;
+    color: #263445;
+}
+
+/* =====================================================
+   NAVBAR
+===================================================== */
+
+.app-navbar {
+    background: linear-gradient(135deg, #172554, #1e40af);
+    min-height: 70px;
+    padding: 10px 0;
+}
+
+.navbar-brand {
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: 0.3px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-text small {
+    font-size: 10px;
+    font-weight: 400;
+    color: #cbd5e1;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+}
+
+.app-navbar .nav-link {
+    color: #dbeafe !important;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 15px !important;
+    border-radius: 7px;
+    transition: all 0.2s ease;
+}
+
+.app-navbar .nav-link:hover {
+    color: #fff !important;
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+.app-navbar .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.app-main {
+    flex: 1;
+    width: 100%;
+    padding: 25px 0 40px;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.app-footer {
+    background-color: #fff;
+    border-top: 1px solid #e5e7eb;
+    padding: 18px 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+.footer-muted {
+    color: #94a3b8;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 991.98px) {
+
+    .app-navbar .navbar-collapse {
+        padding-top: 12px;
+    }
+
+    .app-navbar .nav-link {
+        padding: 10px 12px !important;
+    }
+
+    .app-main {
+        padding-top: 18px;
+    }
+}

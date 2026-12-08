@@ -26,7 +26,7 @@ builder.Configuration["AI:Gemma:ModelPath"] = absoluteModelPath;
 
 // Keep your existing Gemma registration
 builder.Services.AddGemmaAI(builder.Configuration);
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 
 // Add services to the container.
