@@ -17,3 +17,17 @@ ASP.NET Core MVC
 ==========
 	we'll create the AI foundation inside SmartDocGenAI.Application 
 	and implement the Gemma integration inside SmartDocGenAI.Infrastructure.
+
+==============
+Our Application layer now has two separate responsibilities:
+	- IAIProvider: communicates with an AI model.
+	- IAIDocumentGenerator: understands the document-generation use case.
+
+===========
+Prepare Gemma integration
+We'll use Microsoft's Microsoft.ML.OnnxRuntimeGenAI package.
+
+	-The official documentation confirms that ONNX Runtime GenAI supports Gemma 
+	and provides a C# API for model loading, tokenization and text generation. 
+	The C# API is currently documented as preview, so we'll keep its implementation 
+	isolated in Infrastructure.

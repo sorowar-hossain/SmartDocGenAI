@@ -1,4 +1,31 @@
+using SmartDocGenAI.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var modelPath = builder.Configuration["AI:Gemma:ModelPath"];
+
+if (string.IsNullOrWhiteSpace(modelPath))
+{
+    throw new InvalidOperationException(
+        "Gemma model path is not configured.");
+}
+
+var absoluteModelPath = Path.IsPathRooted(modelPath)
+    ? Path.GetFullPath(modelPath)
+    : Path.GetFullPath(
+        Path.Combine(builder.Environment.ContentRootPath, modelPath));
+
+if (!Directory.Exists(absoluteModelPath))
+{
+    throw new DirectoryNotFoundException(
+        $"Gemma model directory not found: {absoluteModelPath}");
+}
+
+builder.Configuration["AI:Gemma:ModelPath"] = absoluteModelPath;
+
+builder.Services.AddGemmaAI(builder.Configuration);
+
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

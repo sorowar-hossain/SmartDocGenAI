@@ -11,6 +11,13 @@
     <ProjectReference Include="..\SmartDocGenAI.Infrastructure\SmartDocGenAI.Infrastructure.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<None Update="AIModels\Gemma2-2B-INT4\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
   <ItemGroup>
     <Folder Include="AI Documents\" />
   </ItemGroup>
