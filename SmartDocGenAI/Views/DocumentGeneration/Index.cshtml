@@ -1,0 +1,668 @@
+﻿@model SmartDocGenAI.Models.DocumentGenerationViewModel
+
+@{
+    ViewData["Title"] = "AI Document Generator";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css"
+      rel="stylesheet" />
+
+<style>
+    .document-page {
+        padding: 25px 0 45px;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h2 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .page-header p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .generator-card,
+    .editor-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+    }
+
+    .section-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .section-header h5 {
+        margin: 0;
+        font-weight: 650;
+        color: #1e293b;
+    }
+
+    .section-body {
+        padding: 22px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #cbd5e1;
+        padding: 10px 12px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12);
+    }
+
+    .btn-generate {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+        padding: 11px 20px;
+        font-weight: 600;
+    }
+
+    .btn-generate:hover {
+        background: #1d4ed8;
+        color: #fff;
+    }
+
+    .editor-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 15px 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .editor-toolbar h5 {
+        margin: 0;
+        font-weight: 650;
+    }
+
+    .editor-wrapper {
+        background: #f1f5f9;
+        padding: 25px;
+        min-height: 650px;
+    }
+
+    #documentEditor {
+        background: #fff;
+        max-width: 850px;
+        min-height: 900px;
+        margin: auto;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .06);
+    }
+
+    #documentEditor .ql-editor {
+        min-height: 900px;
+        padding: 55px 65px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #1e293b;
+    }
+
+    #documentEditor .ql-editor h1 {
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    #documentEditor .ql-editor h2 {
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    #documentEditor .ql-editor h3 {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    #documentEditor .ql-editor table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    .empty-editor {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 650px;
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .empty-editor i {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .editor-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-export {
+        padding: 9px 16px;
+        font-weight: 600;
+    }
+
+    .btn-word {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .btn-word:hover {
+        background: #1d4ed8;
+        color: #fff;
+    }
+
+    .btn-pdf {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .btn-pdf:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+
+    .generation-status {
+        display: none;
+        color: #2563eb;
+        font-size: 13px;
+        margin-top: 12px;
+    }
+
+    .generation-status.active {
+        display: block;
+    }
+
+    @@media (max-width: 768px) {
+        .editor-wrapper {
+            padding: 10px;
+        }
+
+        #documentEditor .ql-editor {
+            padding: 25px;
+        }
+
+        .editor-toolbar {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="container-fluid document-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-stars text-primary me-2"></i>
+            AI Document Generator
+        </h2>
+
+        <p>
+            Generate professional business documents using your local Gemma AI model.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- LEFT: AI INPUT -->
+        <div class="col-lg-4">
+
+            <div class="generator-card">
+
+                <div class="section-header">
+                    <h5>
+                        <i class="bi bi-magic text-primary me-2"></i>
+                        Document Information
+                    </h5>
+                </div>
+
+                <div class="section-body">
+
+                    <form asp-controller="DocumentGeneration"
+                          asp-action="Generate"
+                          method="post"
+                          id="generationForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+
+                        <!-- Document Type -->
+                        <div class="mb-3">
+
+                            <label asp-for="DocumentType"
+                                   class="form-label">
+                                Document Type
+                            </label>
+
+                            <select asp-for="DocumentType"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select document type</option>
+
+                                <option value="Project Proposal">
+                                    Project Proposal
+                                </option>
+
+                                <option value="Business Requirements Document (BRD)">
+                                    Business Requirements Document (BRD)
+                                </option>
+
+                                <option value="Software Requirements Specification (SRS)">
+                                    Software Requirements Specification (SRS)
+                                </option>
+
+                                <option value="Project Report">
+                                    Project Report
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="DocumentType"
+                                  class="text-danger small"></span>
+
+                        </div>
+
+                        <!-- Project Name -->
+                        <div class="mb-3">
+
+                            <label asp-for="ProjectName"
+                                   class="form-label">
+                                Project Name
+                            </label>
+
+                            <input asp-for="ProjectName"
+                                   class="form-control"
+                                   placeholder="Enter project name"
+                                   required />
+
+                            <span asp-validation-for="ProjectName"
+                                  class="text-danger small"></span>
+
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+
+                            <label asp-for="Description"
+                                   class="form-label">
+                                Project Description
+                            </label>
+
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="6"
+                                      placeholder="Describe your project, its objectives, scope and expected outcomes..."
+                                      required></textarea>
+
+                            <span asp-validation-for="Description"
+                                  class="text-danger small"></span>
+
+                        </div>
+
+                        <!-- Additional Instructions -->
+                        <div class="mb-4">
+
+                            <label asp-for="AdditionalInstructions"
+                                   class="form-label">
+                                Additional Instructions
+                                <span class="text-muted fw-normal">(Optional)</span>
+                            </label>
+
+                            <textarea asp-for="AdditionalInstructions"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Specify additional requirements, formatting preferences or other instructions..."></textarea>
+
+                        </div>
+
+                        <!-- Generate Button -->
+                        <button type="submit"
+                                class="btn btn-generate w-100"
+                                id="generateButton">
+
+                            <i class="bi bi-stars me-2"></i>
+                            Generate Document
+
+                        </button>
+
+                        <div class="generation-status" id="generationStatus">
+
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+
+                            Gemma is generating your document. Please wait...
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- AI Information -->
+            <div class="card border-0 mt-3 bg-light">
+
+                <div class="card-body">
+
+                    <div class="d-flex gap-3">
+
+                        <i class="bi bi-cpu text-primary fs-3"></i>
+
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                Powered by Gemma 2
+                            </h6>
+
+                            <small class="text-muted">
+                                Your document content is generated locally
+                                using ONNX Runtime GenAI.
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: DOCUMENT EDITOR -->
+        <div class="col-lg-8">
+
+            <div class="editor-card">
+
+                <!-- Editor Header -->
+                <div class="editor-toolbar">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-file-earmark-richtext text-primary me-2"></i>
+                            Document Preview
+                        </h5>
+
+                        <small class="text-muted">
+                            Review and edit your generated document.
+                        </small>
+                    </div>
+
+                    <div class="editor-actions">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm"
+                                id="clearEditorButton">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Clear
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Rich Text Editor -->
+                <div class="editor-wrapper">
+
+                    <div id="documentEditor"></div>
+
+                </div>
+
+                <!-- Export Footer -->
+                <div class="section-body border-top">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                        <div>
+                            <strong>Export Document</strong>
+
+                            <div class="text-muted small">
+                                Export your edited content.
+                            </div>
+                        </div>
+
+                        <div class="editor-actions">
+
+                            <button type="button"
+                                    class="btn btn-export btn-word"
+                                    id="exportWordButton">
+
+                                <i class="bi bi-file-earmark-word me-1"></i>
+                                Export Word
+
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-export btn-pdf"
+                                    id="exportPdfButton">
+
+                                <i class="bi bi-file-earmark-pdf me-1"></i>
+                                Export PDF
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Export Forms -->
+<form id="wordExportForm"
+      asp-controller="DocumentGeneration"
+      asp-action="ExportWord"
+      method="post"
+      class="d-none">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="ProjectName" />
+    <input type="hidden" name="DocumentType" />
+    <input type="hidden" name="Content" />
+
+</form>
+
+<form id="pdfExportForm"
+      asp-controller="DocumentGeneration"
+      asp-action="ExportPdf"
+      method="post"
+      class="d-none">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="ProjectName" />
+    <input type="hidden" name="DocumentType" />
+    <input type="hidden" name="Content" />
+
+</form>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // =========================================
+            // QUILL EDITOR INITIALIZATION
+            // =========================================
+
+            const quill = new Quill("#documentEditor", {
+
+                theme: "snow",
+
+                placeholder: "Your generated document will appear here...",
+
+                modules: {
+
+                    toolbar: [
+
+                        [{ header: [1, 2, 3, false] }],
+
+                        ["bold", "italic", "underline", "strike"],
+
+                        [{ color: [] }, { background: [] }],
+
+                        [{ list: "ordered" }, { list: "bullet" }],
+
+                        [{ indent: "-1" }, { indent: "+1" }],
+
+                        [{ align: [] }],
+
+                        ["blockquote", "code-block"],
+
+                        ["link"],
+
+                        ["clean"]
+
+                    ]
+
+                }
+
+            });
+
+            // =========================================
+            // LOAD GENERATED CONTENT
+            // =========================================
+
+            const generatedContent =
+                @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GeneratedContent ?? ""));
+
+            if (generatedContent) {
+
+                const html = DOMPurify.sanitize(
+                    marked.parse(generatedContent)
+                );
+
+                quill.clipboard.dangerouslyPasteHTML(html);
+
+            }
+
+            // =========================================
+            // GENERATION LOADING INDICATOR
+            // =========================================
+
+            const generationForm =
+                document.getElementById("generationForm");
+
+            const generateButton =
+                document.getElementById("generateButton");
+
+            const generationStatus =
+                document.getElementById("generationStatus");
+
+            generationForm.addEventListener("submit", function (event) {
+
+                if (!generationForm.checkValidity()) {
+                    return;
+                }
+
+                generateButton.disabled = true;
+
+                generateButton.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+
+                generationStatus.classList.add("active");
+
+            });
+
+            // =========================================
+            // CLEAR EDITOR
+            // =========================================
+
+            document.getElementById("clearEditorButton")
+                .addEventListener("click", function () {
+
+                    if (!confirm("Are you sure you want to clear the document?")) {
+                        return;
+                    }
+
+                    quill.setText("");
+
+                });
+
+            // =========================================
+            // EXPORT DOCUMENT
+            // =========================================
+
+            function exportDocument(formId) {
+
+                const content = quill.getSemanticHTML();
+
+                if (!content || quill.getText().trim().length === 0) {
+
+                    alert("Please generate or enter document content first.");
+
+                    return;
+
+                }
+
+                const form = document.getElementById(formId);
+
+                form.querySelector('[name="ProjectName"]').value =
+                    document.getElementById("ProjectName").value;
+
+                form.querySelector('[name="DocumentType"]').value =
+                    document.getElementById("DocumentType").value;
+
+                form.querySelector('[name="Content"]').value =
+                    content;
+
+                form.submit();
+
+            }
+
+            document.getElementById("exportWordButton")
+                .addEventListener("click", function () {
+
+                    exportDocument("wordExportForm");
+
+                });
+
+            document.getElementById("exportPdfButton")
+                .addEventListener("click", function () {
+
+                    exportDocument("pdfExportForm");
+
+                });
+
+        });
+
+    </script>
+}

@@ -4,6 +4,7 @@ using SmartDocGenAI.Application.Abstractions;
 using SmartDocGenAI.Application.Services;
 using SmartDocGenAI.Infrastructure.AI.Configuration;
 using SmartDocGenAI.Infrastructure.AI.Providers;
+using SmartDocGenAI.Infrastructure.Documents;
 
 namespace SmartDocGenAI.Infrastructure
 {
@@ -21,6 +22,16 @@ namespace SmartDocGenAI.Infrastructure
             services.AddScoped<
                 IAIDocumentGenerator,
                 AIDocumentGeneratorService>();
+
+            return services;
+        }
+
+        public static IServiceCollection AddInfrastructure(
+              this IServiceCollection services)
+        {
+            services.AddScoped<
+                IDocumentExportService,
+                DocumentExportService>();
 
             return services;
         }

@@ -1,5 +1,6 @@
 using SmartDocGenAI.Infrastructure;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 var modelPath = builder.Configuration["AI:Gemma:ModelPath"];
@@ -23,12 +24,14 @@ if (!Directory.Exists(absoluteModelPath))
 
 builder.Configuration["AI:Gemma:ModelPath"] = absoluteModelPath;
 
+// Keep your existing Gemma registration
 builder.Services.AddGemmaAI(builder.Configuration);
-
+builder.Services.AddInfrastructure();
 
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
 
 var app = builder.Build();
 
@@ -49,7 +52,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=DocumentGeneration}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 

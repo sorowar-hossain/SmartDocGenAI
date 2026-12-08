@@ -4,6 +4,7 @@ using SmartDocGenAI.Application.Abstractions;
 using SmartDocGenAI.Infrastructure.AI.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -73,6 +74,7 @@ namespace SmartDocGenAI.Infrastructure.AI.Providers
         {
             // Gemma does not support a separate system role
             // in the supplied chat template.
+            var stopwatch = Stopwatch.StartNew();
 
             string formattedPrompt = $"""
             <bos><start_of_turn>user
@@ -116,6 +118,11 @@ namespace SmartDocGenAI.Infrastructure.AI.Providers
 
                 generatedTokens++;
             }
+
+            stopwatch.Stop();
+
+            Console.WriteLine(
+                $"Gemma generation time: {stopwatch.ElapsedMilliseconds} ms");
 
             return response
              .ToString()

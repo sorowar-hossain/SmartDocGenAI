@@ -31,3 +31,13 @@ We'll use Microsoft's Microsoft.ML.OnnxRuntimeGenAI package.
 	and provides a C# API for model loading, tokenization and text generation. 
 	The C# API is currently documented as preview, so we'll keep its implementation 
 	isolated in Infrastructure.
+
+============
+Understand the workflow
+We already have these components:
+	- IAIProvider — communicates with Gemma.
+	- GemmaAIProvider — runs the local ONNX model.
+	- IAIDocumentGenerator — handles document-generation requests.
+	- AIDocumentGeneratorService — prepares prompts and processes responses.
+
+
