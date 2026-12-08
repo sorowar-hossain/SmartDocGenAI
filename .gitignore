@@ -362,3 +362,4 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /SmartDocGenAI.Infrastructure/Gemma2-2B-INT4
+/SmartDocGenAI.Infrastructure/AIModels/Gemma2-2B-INT4
