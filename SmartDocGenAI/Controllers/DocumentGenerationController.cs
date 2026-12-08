@@ -10,13 +10,16 @@ namespace SmartDocGenAI.Controllers
     {
         private readonly IAIDocumentGenerator documentGenerator;
         private readonly IDocumentExportService documentExportService;
+        private readonly IDocumentStorageService documentStorageService;
 
         public DocumentGenerationController(
             IAIDocumentGenerator documentGenerator,
-            IDocumentExportService documentExportService)
+            IDocumentExportService documentExportService,
+            IDocumentStorageService documentStorageService)
         {
             this.documentGenerator = documentGenerator;
             this.documentExportService = documentExportService;
+            this.documentStorageService = documentStorageService;
         }
 
         [HttpGet]
@@ -102,5 +105,44 @@ namespace SmartDocGenAI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Save(
+            SavedDocumentDto document,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(document.ProjectName) ||
+                string.IsNullOrWhiteSpace(document.DocumentType) ||
+                string.IsNullOrWhiteSpace(document.Content))
+            {
+                TempData["ErrorMessage"] =
+                    "Project Name, Document Type, and Content are required.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                await documentStorageService.SaveAsync(
+                    document,
+                    cancellationToken);
+
+                TempData["SuccessMessage"] =
+                    $"Document '{document.ProjectName}' saved successfully " +
+                    $"under '{document.DocumentType}'.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] =
+                    "Unable to save the document. Please check the storage configuration and folder permissions.";
+
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
     }
 }

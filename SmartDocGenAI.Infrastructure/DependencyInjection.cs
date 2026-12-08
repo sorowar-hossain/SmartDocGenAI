@@ -37,6 +37,7 @@ namespace SmartDocGenAI.Infrastructure
             services.Configure<DocumentStorageOptions>(
                 configuration.GetSection("DocumentStorage"));
 
+
             services.AddScoped<
                 IDocumentStorageService,
                 DocumentStorageService>();

@@ -3,6 +3,7 @@ using SmartDocGenAI.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
 var modelPath = builder.Configuration["AI:Gemma:ModelPath"];
 
 if (string.IsNullOrWhiteSpace(modelPath))

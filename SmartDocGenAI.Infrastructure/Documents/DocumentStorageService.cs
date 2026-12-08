@@ -61,7 +61,7 @@ namespace SmartDocGenAI.Infrastructure.Documents
             document.CreatedDate = DateTime.UtcNow;
 
             var fileName =
-                $"{projectName}_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{document.Id}.json";
+                $"{projectName}_{DateTime.Now:yyyyMMdd_HHmm}.json";
 
             var filePath = Path.Combine(folderPath, fileName);
 

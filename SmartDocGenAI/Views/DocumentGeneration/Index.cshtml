@@ -16,15 +16,15 @@
         margin-bottom: 25px;
     }
 
-    .page-header h2 {
-        font-weight: 700;
-        color: #1e293b;
-    }
+        .page-header h2 {
+            font-weight: 700;
+            color: #1e293b;
+        }
 
-    .page-header p {
-        color: #64748b;
-        margin-bottom: 0;
-    }
+        .page-header p {
+            color: #64748b;
+            margin-bottom: 0;
+        }
 
     .generator-card,
     .editor-card {
@@ -39,11 +39,11 @@
         border-bottom: 1px solid #e2e8f0;
     }
 
-    .section-header h5 {
-        margin: 0;
-        font-weight: 650;
-        color: #1e293b;
-    }
+        .section-header h5 {
+            margin: 0;
+            font-weight: 650;
+            color: #1e293b;
+        }
 
     .section-body {
         padding: 22px;
@@ -61,11 +61,11 @@
         padding: 10px 12px;
     }
 
-    .form-control:focus,
-    .form-select:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12);
-    }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12);
+        }
 
     .btn-generate {
         background: #2563eb;
@@ -75,10 +75,10 @@
         font-weight: 600;
     }
 
-    .btn-generate:hover {
-        background: #1d4ed8;
-        color: #fff;
-    }
+        .btn-generate:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
 
     .editor-toolbar {
         display: flex;
@@ -90,10 +90,10 @@
         border-bottom: 1px solid #e2e8f0;
     }
 
-    .editor-toolbar h5 {
-        margin: 0;
-        font-weight: 650;
-    }
+        .editor-toolbar h5 {
+            margin: 0;
+            font-weight: 650;
+        }
 
     .editor-wrapper {
         background: #f1f5f9;
@@ -110,34 +110,34 @@
         box-shadow: 0 3px 12px rgba(15, 23, 42, .06);
     }
 
-    #documentEditor .ql-editor {
-        min-height: 900px;
-        padding: 55px 65px;
-        font-family: Arial, sans-serif;
-        font-size: 14px;
-        line-height: 1.7;
-        color: #1e293b;
-    }
+        #documentEditor .ql-editor {
+            min-height: 900px;
+            padding: 55px 65px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #1e293b;
+        }
 
-    #documentEditor .ql-editor h1 {
-        font-size: 26px;
-        font-weight: 700;
-    }
+            #documentEditor .ql-editor h1 {
+                font-size: 26px;
+                font-weight: 700;
+            }
 
-    #documentEditor .ql-editor h2 {
-        font-size: 21px;
-        font-weight: 700;
-    }
+            #documentEditor .ql-editor h2 {
+                font-size: 21px;
+                font-weight: 700;
+            }
 
-    #documentEditor .ql-editor h3 {
-        font-size: 17px;
-        font-weight: 700;
-    }
+            #documentEditor .ql-editor h3 {
+                font-size: 17px;
+                font-weight: 700;
+            }
 
-    #documentEditor .ql-editor table {
-        border-collapse: collapse;
-        width: 100%;
-    }
+            #documentEditor .ql-editor table {
+                border-collapse: collapse;
+                width: 100%;
+            }
 
     .empty-editor {
         display: flex;
@@ -148,10 +148,10 @@
         text-align: center;
     }
 
-    .empty-editor i {
-        font-size: 48px;
-        margin-bottom: 15px;
-    }
+        .empty-editor i {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
 
     .editor-actions {
         display: flex;
@@ -169,20 +169,20 @@
         color: #fff;
     }
 
-    .btn-word:hover {
-        background: #1d4ed8;
-        color: #fff;
-    }
+        .btn-word:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
 
     .btn-pdf {
         background: #dc2626;
         color: #fff;
     }
 
-    .btn-pdf:hover {
-        background: #b91c1c;
-        color: #fff;
-    }
+        .btn-pdf:hover {
+            background: #b91c1c;
+            color: #fff;
+        }
 
     .generation-status {
         display: none;
@@ -191,9 +191,9 @@
         margin-top: 12px;
     }
 
-    .generation-status.active {
-        display: block;
-    }
+        .generation-status.active {
+            display: block;
+        }
 
     @@media (max-width: 768px) {
         .editor-wrapper {
@@ -211,6 +211,32 @@
 </style>
 
 <div class="container-fluid document-page">
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            @successMessage
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+            @errorMessage
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
     <form id="saveDocumentForm"
           asp-controller="DocumentGeneration"
           asp-action="Save"
@@ -594,6 +620,7 @@
 
 </form>
 
+
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
@@ -749,50 +776,55 @@
 
                 });
 
+            // =========================================
+            // SAVE DOCUMENT
+            // =========================================
+
+            document.getElementById("btnSaveDocument")
+                .addEventListener("click", function () {
+
+                    const content = quill.getSemanticHTML();
+
+                    const projectName =
+                        document.getElementById("ProjectName").value;
+
+                    const documentType =
+                        document.getElementById("DocumentType").value;
+
+                    if (!projectName || !documentType) {
+
+                        alert("Please provide Project Name and Document Type.");
+
+                        return;
+
+                    }
+
+                    if (!content || quill.getText().trim().length === 0) {
+
+                        alert("Please generate or enter document content first.");
+
+                        return;
+
+                    }
+
+                    const form =
+                        document.getElementById("saveDocumentForm");
+
+                    form.querySelector('[name="ProjectName"]').value =
+                        projectName;
+
+                    form.querySelector('[name="DocumentType"]').value =
+                        documentType;
+
+                    form.querySelector('[name="Content"]').value =
+                        content;
+
+                    form.submit();
+
+                });
+
         });
-
-
-
-                // =====================================================
-        // SAVE DOCUMENT
-        // =====================================================
-
-        document.getElementById("btnSaveDocument")
-            .addEventListener("click", function () {
-
-                // Get current editor HTML
-                const content = quill.getSemanticHTML();
-
-                // Get document information
-                const projectName =
-                    document.querySelector('[name="ProjectName"]').value;
-
-                const documentType =
-                    document.querySelector('[name="DocumentType"]').value;
-
-                if (!projectName || !documentType) {
-                    alert("Please provide Project Name and Document Type.");
-                    return;
-                }
-
-                if (!content || content.trim() === "") {
-                    alert("Please generate or enter document content first.");
-                    return;
-                }
-
-                // Populate hidden form
-                document.getElementById("saveProjectName").value =
-                    projectName;
-
-                document.getElementById("saveDocumentType").value =
-                    documentType;
-
-                document.getElementById("saveDocumentContent").value =
-                    content;
-
-                // Submit form
-                document.getElementById("saveDocumentForm").submit();
-            });
 
     </script>
 }
+
