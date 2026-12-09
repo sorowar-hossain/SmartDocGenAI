@@ -1,0 +1,299 @@
+﻿@model SmartDocGenAI.Models.DocumentManagerViewModel
+
+@{
+    ViewData["Title"] = "Document Manager";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold">Document Manager</h2>
+            <p class="text-muted mb-0">
+                Manage your generated documents.
+            </p>
+        </div>
+
+        <div>
+            <span class="badge bg-primary fs-6">
+                Total Documents: @Model.Documents.Count
+            </span>
+        </div>
+
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form asp-controller="DocumentManager"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Search -->
+                    <div class="col-md-5">
+
+                        <label for="searchTerm" class="form-label">
+                            Search Documents
+                        </label>
+
+                        <input type="text"
+                               id="searchTerm"
+                               name="searchTerm"
+                               value="@Model.SearchTerm"
+                               class="form-control"
+                               placeholder="Search by project or file name..." />
+
+                    </div>
+
+                    <!-- Document Type -->
+                    @{
+                        var selectedType = Model.SelectedDocumentType;
+                    }
+
+                    <div class="col-md-4">
+
+                        <label for="selectedDocumentType" class="form-label">
+                            Document Type
+                        </label>
+
+                        <select id="selectedDocumentType"
+                                name="selectedDocumentType"
+                                class="form-select">
+
+                            <option value=""
+                                    selected="@(string.IsNullOrEmpty(selectedType))">
+                                All Document Types
+                            </option>
+
+                            <optgroup label="Project Management">
+                                <option value="Project Proposal" selected="@(selectedType == "Project Proposal")">Project Proposal</option>
+                                <option value="Project Plan" selected="@(selectedType == "Project Plan")">Project Plan</option>
+                                <option value="Project Report" selected="@(selectedType == "Project Report")">Project Report</option>
+                                <option value="Project Status Report" selected="@(selectedType == "Project Status Report")">Project Status Report</option>
+                                <option value="Project Feasibility Study" selected="@(selectedType == "Project Feasibility Study")">Project Feasibility Study</option>
+                                <option value="Project Closure Report" selected="@(selectedType == "Project Closure Report")">Project Closure Report</option>
+                                <option value="Project Implementation Plan" selected="@(selectedType == "Project Implementation Plan")">Project Implementation Plan</option>
+                            </optgroup>
+
+                            <optgroup label="Business Analysis">
+                                <option value="Business Requirements Document (BRD)" selected="@(selectedType == "Business Requirements Document (BRD)")">Business Requirements Document (BRD)</option>
+                                <option value="Business Proposal" selected="@(selectedType == "Business Proposal")">Business Proposal</option>
+                                <option value="Business Case" selected="@(selectedType == "Business Case")">Business Case</option>
+                                <option value="Feasibility Study" selected="@(selectedType == "Feasibility Study")">Feasibility Study</option>
+                                <option value="Business Process Document" selected="@(selectedType == "Business Process Document")">Business Process Document</option>
+                                <option value="Gap Analysis Report" selected="@(selectedType == "Gap Analysis Report")">Gap Analysis Report</option>
+                            </optgroup>
+
+                            <optgroup label="Software Development">
+                                <option value="Software Requirements Specification (SRS)" selected="@(selectedType == "Software Requirements Specification (SRS)")">Software Requirements Specification (SRS)</option>
+                                <option value="Software Design Document (SDD)" selected="@(selectedType == "Software Design Document (SDD)")">Software Design Document (SDD)</option>
+                                <option value="Technical Documentation" selected="@(selectedType == "Technical Documentation")">Technical Documentation</option>
+                                <option value="System Architecture Document" selected="@(selectedType == "System Architecture Document")">System Architecture Document</option>
+                                <option value="API Documentation" selected="@(selectedType == "API Documentation")">API Documentation</option>
+                                <option value="Database Design Document" selected="@(selectedType == "Database Design Document")">Database Design Document</option>
+                                <option value="Software Development Plan" selected="@(selectedType == "Software Development Plan")">Software Development Plan</option>
+                            </optgroup>
+
+                            <optgroup label="Testing & Quality Assurance">
+                                <option value="Test Plan" selected="@(selectedType == "Test Plan")">Test Plan</option>
+                                <option value="Test Case Document" selected="@(selectedType == "Test Case Document")">Test Case Document</option>
+                                <option value="Test Execution Report" selected="@(selectedType == "Test Execution Report")">Test Execution Report</option>
+                                <option value="Bug Report" selected="@(selectedType == "Bug Report")">Bug Report</option>
+                                <option value="User Acceptance Testing (UAT) Report" selected="@(selectedType == "User Acceptance Testing (UAT) Report")">User Acceptance Testing (UAT) Report</option>
+                            </optgroup>
+
+                            <optgroup label="Corporate & Administrative">
+                                <option value="Official Letter" selected="@(selectedType == "Official Letter")">Official Letter</option>
+                                <option value="Meeting Minutes" selected="@(selectedType == "Meeting Minutes")">Meeting Minutes</option>
+                                <option value="Office Memo" selected="@(selectedType == "Office Memo")">Office Memo</option>
+                                <option value="Leave Application" selected="@(selectedType == "Leave Application")">Leave Application</option>
+                                <option value="Annual Report" selected="@(selectedType == "Annual Report")">Annual Report</option>
+                                <option value="Policy Document" selected="@(selectedType == "Policy Document")">Policy Document</option>
+                                <option value="Standard Operating Procedure (SOP)" selected="@(selectedType == "Standard Operating Procedure (SOP)")">Standard Operating Procedure (SOP)</option>
+                                <option value="Internal Circular" selected="@(selectedType == "Internal Circular")">Internal Circular</option>
+                            </optgroup>
+
+                            <optgroup label="Human Resources">
+                                <option value="Job Description" selected="@(selectedType == "Job Description")">Job Description</option>
+                                <option value="Employee Performance Evaluation" selected="@(selectedType == "Employee Performance Evaluation")">Employee Performance Evaluation</option>
+                                <option value="Training Plan" selected="@(selectedType == "Training Plan")">Training Plan</option>
+                                <option value="Employee Handbook" selected="@(selectedType == "Employee Handbook")">Employee Handbook</option>
+                                <option value="Recruitment Plan" selected="@(selectedType == "Recruitment Plan")">Recruitment Plan</option>
+                            </optgroup>
+
+                            <optgroup label="Finance & Procurement">
+                                <option value="Budget Proposal" selected="@(selectedType == "Budget Proposal")">Budget Proposal</option>
+                                <option value="Financial Report" selected="@(selectedType == "Financial Report")">Financial Report</option>
+                                <option value="Procurement Plan" selected="@(selectedType == "Procurement Plan")">Procurement Plan</option>
+                                <option value="Purchase Requisition" selected="@(selectedType == "Purchase Requisition")">Purchase Requisition</option>
+                                <option value="Cost-Benefit Analysis" selected="@(selectedType == "Cost-Benefit Analysis")">Cost-Benefit Analysis</option>
+                                <option value="Invoice Report" selected="@(selectedType == "Invoice Report")">Invoice Report</option>
+                            </optgroup>
+
+                            <optgroup label="Research & Analysis">
+                                <option value="Research Proposal" selected="@(selectedType == "Research Proposal")">Research Proposal</option>
+                                <option value="Research Report" selected="@(selectedType == "Research Report")">Research Report</option>
+                                <option value="Technical Feasibility Report" selected="@(selectedType == "Technical Feasibility Report")">Technical Feasibility Report</option>
+                                <option value="Risk Assessment Report" selected="@(selectedType == "Risk Assessment Report")">Risk Assessment Report</option>
+                                <option value="Market Analysis Report" selected="@(selectedType == "Market Analysis Report")">Market Analysis Report</option>
+                                <option value="Recommendation Report" selected="@(selectedType == "Recommendation Report")">Recommendation Report</option>
+                            </optgroup>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-md-3">
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-search me-1"></i>
+                                Search
+                            </button>
+
+                            <a asp-controller="DocumentManager"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Clear
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Documents Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="mb-0">
+                    <i class="bi bi-folder2-open me-2"></i>
+                    Saved Documents
+                </h5>
+
+                <span class="text-muted">
+                    Showing @Model.Documents.Count document(s)
+                </span>
+
+            </div>
+
+            @if (Model.Documents.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Project Name</th>
+                                <th>Document Type</th>
+                                <th>File Name</th>
+                                <th>Created Date</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                var serial = 1;
+                            }
+
+                            @foreach (var document in Model.Documents)
+                            {
+                                <tr>
+
+                                    <td>@serial</td>
+
+                                    <td>
+                                        <strong>
+                                            @document.ProjectName
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-info text-dark">
+                                            @document.DocumentType
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(document.CustomFileName)
+                                                                        ? document.ProjectName
+                                                                        : document.CustomFileName)
+                            </td>
+
+                                    <td>
+                                        @document.CreatedDate.ToLocalTime()
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                disabled
+                                                title="View document coming soon">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+
+                                                serial++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-file-earmark-text display-4 text-muted"></i>
+
+                    <h5 class="mt-3">No Documents Found</h5>
+
+                    <p class="text-muted">
+                        No documents match your search criteria.
+                    </p>
+
+                    <a asp-controller="DocumentManager"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Clear Filters
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
