@@ -758,6 +758,7 @@
             // =========================================
 
             function exportDocument(formId) {
+                debugger
 
                 const content = quill.getSemanticHTML();
 
@@ -774,8 +775,15 @@
                 form.querySelector('[name="ProjectName"]').value =
                     document.getElementById("ProjectName").value;
 
-                form.querySelector('[name="CustomFileName"]').value =
-                    document.getElementById("CustomFileName").value;
+                    form.querySelector('[name="DocumentType"]').value =
+                        document.getElementById("DocumentType").value;
+
+               const customFileNameField =
+                    form.querySelector('[name="CustomFileName"]');
+
+                if (customFileNameField != null) {
+                    customFileNameField.value = customFileName;
+                }
 
                 form.querySelector('[name="Content"]').value =
                     content;
@@ -841,8 +849,12 @@
 
                     form.querySelector('[name="DocumentType"]').value =
                         documentType;
-                    form.querySelector('[name="CustomFileName"]').value =
-                        customFileName;
+                    const customFileNameField =
+                        form.querySelector('[name="CustomFileName"]');
+
+                    if (customFileNameField != null) {
+                        customFileNameField.value = customFileName;
+                    }
 
                     form.querySelector('[name="Content"]').value =
                         content;
