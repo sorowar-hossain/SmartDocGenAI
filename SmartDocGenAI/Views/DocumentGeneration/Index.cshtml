@@ -253,6 +253,10 @@
                id="saveDocumentType" />
 
         <input type="hidden"
+               name="CustomFileName"
+               id="saveCustomFileName" />
+
+        <input type="hidden"
                name="Content"
                id="saveDocumentContent" />
 
@@ -410,6 +414,24 @@
 
                             <span asp-validation-for="ProjectName"
                                   class="text-danger small"></span>
+
+
+                        </div>
+
+                        <div class="mb-3">
+
+
+                            <label asp-for="CustomFileName"
+                                   class="form-label">
+                                Custom File Name
+                            </label>
+
+
+                            <input asp-for="CustomFileName"
+                                   class="form-control"
+                                   placeholder="Enter Custom file name" />
+
+
 
                         </div>
 
@@ -752,8 +774,8 @@
                 form.querySelector('[name="ProjectName"]').value =
                     document.getElementById("ProjectName").value;
 
-                form.querySelector('[name="DocumentType"]').value =
-                    document.getElementById("DocumentType").value;
+                form.querySelector('[name="CustomFileName"]').value =
+                    document.getElementById("CustomFileName").value;
 
                 form.querySelector('[name="Content"]').value =
                     content;
@@ -782,16 +804,20 @@
 
             document.getElementById("btnSaveDocument")
                 .addEventListener("click", function () {
-
+                    debugger
                     const content = quill.getSemanticHTML();
 
                     const projectName =
                         document.getElementById("ProjectName").value;
 
+                      const customFileName = document.getElementById("CustomFileName").value;
+
+                    
+
                     const documentType =
                         document.getElementById("DocumentType").value;
 
-                    if (!projectName || !documentType) {
+                    if (!documentType || !documentType) {
 
                         alert("Please provide Project Name and Document Type.");
 
@@ -815,6 +841,8 @@
 
                     form.querySelector('[name="DocumentType"]').value =
                         documentType;
+                    form.querySelector('[name="CustomFileName"]').value =
+                        customFileName;
 
                     form.querySelector('[name="Content"]').value =
                         content;

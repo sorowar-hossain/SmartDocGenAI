@@ -11,6 +11,7 @@ namespace SmartDocGenAI.Application.DTOs
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string ProjectName { get; set; } = string.Empty;
         public string DocumentType { get; set; } = string.Empty;
+        public string CustomFileName { get; set; } = string.Empty;
         public string Content { get; set; } = string.Empty;
         public DateTime CreatedDate { get; set; } = DateTime.Now;
     }

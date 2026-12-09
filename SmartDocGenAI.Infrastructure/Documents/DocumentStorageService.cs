@@ -60,8 +60,12 @@ namespace SmartDocGenAI.Infrastructure.Documents
             document.Id = Guid.NewGuid().ToString("N");
             document.CreatedDate = DateTime.UtcNow;
 
+            var customFileName = string.IsNullOrWhiteSpace(document.CustomFileName)
+                                ? projectName
+                                : SanitizeName(document.CustomFileName);
+
             var fileName =
-                $"{projectName}_{DateTime.Now:yyyyMMdd_HHmm}.json";
+                $"{customFileName}_{DateTime.Now:yyyyMMdd_HHmm}.json";
 
             var filePath = Path.Combine(folderPath, fileName);
 

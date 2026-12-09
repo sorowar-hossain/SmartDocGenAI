@@ -16,5 +16,7 @@ namespace SmartDocGenAI.Models
         public string? AdditionalInstructions { get; set; }
 
         public string? GeneratedContent { get; set; }
+        public string? CustomFileName { get; set; } 
+        
     }
 }
