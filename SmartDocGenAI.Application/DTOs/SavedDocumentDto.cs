@@ -8,7 +8,7 @@ namespace SmartDocGenAI.Application.DTOs
 {
     public class SavedDocumentDto
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString("N");
+        public string Id { get; set; } = string.Empty;
         public string ProjectName { get; set; } = string.Empty;
         public string DocumentType { get; set; } = string.Empty;
         public string CustomFileName { get; set; } = string.Empty;

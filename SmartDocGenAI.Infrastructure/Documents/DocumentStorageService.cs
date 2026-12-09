@@ -161,6 +161,65 @@ namespace SmartDocGenAI.Infrastructure.Documents
             return false;
         }
 
+        public async Task<bool> UpdateAsync(
+            SavedDocumentDto document,
+            CancellationToken cancellationToken = default)
+        {
+            if (document == null ||
+                string.IsNullOrWhiteSpace(document.Id))
+            {
+                return false;
+            }
+
+            var rootPath = GetRootPath();
+
+            if (!Directory.Exists(rootPath))
+                return false;
+
+            var files = Directory.EnumerateFiles(
+                rootPath,
+                "*.json",
+                SearchOption.AllDirectories);
+
+            foreach (var file in files)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var json = await File.ReadAllTextAsync(
+                    file,
+                    cancellationToken);
+
+                var existingDocument =
+                    JsonSerializer.Deserialize<SavedDocumentDto>(json);
+
+                if (existingDocument == null ||
+                    existingDocument.Id != document.Id)
+                {
+                    continue;
+                }
+
+                // Preserve original ID and creation date.
+                document.Id = existingDocument.Id;
+                document.CreatedDate = existingDocument.CreatedDate;
+
+                var updatedJson = JsonSerializer.Serialize(
+                    document,
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    });
+
+                await File.WriteAllTextAsync(
+                    file,
+                    updatedJson,
+                    cancellationToken);
+
+                return true;
+            }
+
+            return false;
+        }
+
         // =====================================================
         // GET ALL DOCUMENTS
         // =====================================================

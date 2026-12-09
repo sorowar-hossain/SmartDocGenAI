@@ -22,5 +22,8 @@ namespace SmartDocGenAI.Application.Abstractions
         Task<bool> DeleteAsync(
            string id,
            CancellationToken cancellationToken = default);
+        Task<bool> UpdateAsync(
+            SavedDocumentDto document,
+            CancellationToken cancellationToken = default);
     }
 }

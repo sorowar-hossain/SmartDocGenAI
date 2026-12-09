@@ -117,31 +117,40 @@ namespace SmartDocGenAI.Controllers
                 string.IsNullOrWhiteSpace(document.DocumentType) ||
                 string.IsNullOrWhiteSpace(document.Content))
             {
-                TempData["ErrorMessage"] =
-                    "Project Name, Document Type, and Content are required.";
-
+                TempData["ErrorMessage"] = "Required fields are missing.";
                 return RedirectToAction(nameof(Index));
             }
 
             try
             {
-                await documentStorageService.SaveAsync(
-                    document,
-                    cancellationToken);
+                if (!string.IsNullOrWhiteSpace(document.Id))
+                {
+                    // Update existing document
+                    var updated = await documentStorageService.UpdateAsync(
+                        document,
+                        cancellationToken);
 
-                TempData["SuccessMessage"] =
-                    $"Document '{document.ProjectName}' saved successfully " +
-                    $"under '{document.DocumentType}'.";
+                    TempData[updated ? "SuccessMessage" : "ErrorMessage"] =
+                        updated
+                            ? "Document updated successfully."
+                            : "Document not found.";
+                }
+                else
+                {
+                    // Save new document
+                    await documentStorageService.SaveAsync(
+                        document,
+                        cancellationToken);
 
-                return RedirectToAction(nameof(Index));
+                    TempData["SuccessMessage"] = "Document saved successfully.";
+                }
             }
             catch (Exception)
             {
-                TempData["ErrorMessage"] =
-                    "Unable to save the document. Please check the storage configuration and folder permissions.";
-
-                return RedirectToAction(nameof(Index));
+                TempData["ErrorMessage"] = "Unable to save the document.";
             }
+
+            return RedirectToAction(nameof(Index));
         }
 
     }

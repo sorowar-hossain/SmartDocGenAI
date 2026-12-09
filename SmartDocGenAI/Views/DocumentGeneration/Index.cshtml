@@ -259,6 +259,7 @@
         <input type="hidden"
                name="Content"
                id="saveDocumentContent" />
+        <input type="hidden" name="Id" id="saveDocumentId" />
 
     </form>
 
@@ -298,13 +299,14 @@
                           id="generationForm">
 
                         @Html.AntiForgeryToken()
-
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3"></div>
                         <input type="hidden"
                                id="DocumentId"
                                name="DocumentId"
                                value="@ViewBag.DocumentId" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+                      
                         <!-- Document Type -->
                         <div class="mb-3">
 
@@ -905,6 +907,10 @@
                     if (customFileNameField != null) {
                         customFileNameField.value = customFileName;
                     }
+                    const documentId =
+                            document.getElementById("DocumentId")?.value || "";
+
+                        form.querySelector('[name="Id"]').value = documentId;
 
                     form.querySelector('[name="Content"]').value =
                         content;
