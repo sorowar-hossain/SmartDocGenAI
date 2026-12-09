@@ -123,6 +123,44 @@ namespace SmartDocGenAI.Infrastructure.Documents
             return null;
         }
 
+        public async Task<bool> DeleteAsync(
+            string id,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return false;
+
+            var rootPath = GetRootPath(); // Use your existing root-path logic.
+
+            if (!Directory.Exists(rootPath))
+                return false;
+
+            var files = Directory.GetFiles(
+                rootPath,
+                "*.json",
+                SearchOption.AllDirectories);
+
+            foreach (var file in files)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var json = await File.ReadAllTextAsync(
+                    file,
+                    cancellationToken);
+
+                var document = JsonSerializer.Deserialize<SavedDocumentDto>(json);
+
+                if (document == null || document.Id != id)
+                    continue;
+
+                File.Delete(file);
+
+                return true;
+            }
+
+            return false;
+        }
+
         // =====================================================
         // GET ALL DOCUMENTS
         // =====================================================

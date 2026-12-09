@@ -66,5 +66,88 @@ namespace SmartDocGenAI.Controllers
 
             return View(viewModel);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(
+                string id,
+                CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            var document = await documentStorageService.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (document == null)
+                return NotFound();
+
+            return View(document);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(
+                string id,
+                CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            var document = await documentStorageService.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (document == null)
+                return NotFound();
+
+            var model = new DocumentGenerationViewModel
+            {
+                ProjectName = document.ProjectName,
+                DocumentType = document.DocumentType,
+                CustomFileName = document.CustomFileName,
+                GeneratedContent = document.Content
+            };
+
+            ViewBag.DocumentId = document.Id;
+
+            return View(
+                "~/Views/DocumentGeneration/Index.cshtml",
+                model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(
+                string id,
+                CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            try
+            {
+                var deleted = await documentStorageService.DeleteAsync(
+                    id,
+                    cancellationToken);
+
+                if (deleted)
+                {
+                    TempData["SuccessMessage"] =
+                        "Document deleted successfully.";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] =
+                        "Document not found or already deleted.";
+                }
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] =
+                    "Unable to delete the document.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

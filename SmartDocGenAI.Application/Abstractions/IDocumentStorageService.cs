@@ -19,5 +19,8 @@ namespace SmartDocGenAI.Application.Abstractions
 
         Task<IReadOnlyList<SavedDocumentDto>> GetAllAsync(
             CancellationToken cancellationToken = default);
+        Task<bool> DeleteAsync(
+           string id,
+           CancellationToken cancellationToken = default);
     }
 }
