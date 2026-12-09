@@ -470,15 +470,29 @@
 
                         </div>
 
-                        <!-- Generate Button -->
-                        <button type="submit"
-                                class="btn btn-generate w-100"
-                                id="generateButton">
 
-                            <i class="bi bi-stars me-2"></i>
-                            Generate Document
+                        <!-- Generate and Clear Buttons -->
+                        <div class="d-flex gap-2">
 
-                        </button>
+                            <button type="submit"
+                                    class="btn btn-generate flex-grow-1"
+                                    id="generateButton">
+
+                                <i class="bi bi-stars me-2"></i>
+                                Generate Document
+
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    id="clearFormButton">
+
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Clear
+
+                            </button>
+
+                        </div>
 
                         <div class="generation-status" id="generationStatus">
 
@@ -737,6 +751,37 @@
                 generationStatus.classList.add("active");
 
             });
+
+
+         document.getElementById("clearFormButton")
+                     .addEventListener("click", function () {
+
+            if (!confirm("Are you sure you want to clear all input fields?")) {
+                return;
+            }
+
+            const form = document.getElementById("generationForm");
+
+            // Clear all form inputs
+            form.reset();
+
+            // Clear validation messages
+            form.querySelectorAll(".field-validation-error")
+                .forEach(element => {
+                    element.textContent = "";
+                    element.classList.remove("field-validation-error");
+                });
+
+            // Clear validation summary
+            const validationSummary =
+                form.querySelector('[data-valmsg-summary="true"]');
+
+            if (validationSummary) {
+                validationSummary.innerHTML = "";
+            }
+        });
+
+
 
             // =========================================
             // CLEAR EDITOR
