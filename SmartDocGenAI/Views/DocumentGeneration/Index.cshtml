@@ -207,7 +207,41 @@
         .editor-toolbar {
             align-items: flex-start;
         }
+
+
+
     }
+
+    .summary-preview {
+        color: #212529;
+        font-size: 14px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+        .summary-preview h1,
+        .summary-preview h2,
+        .summary-preview h3 {
+            margin-top: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .summary-preview p {
+            margin-bottom: 12px;
+        }
+
+        .summary-preview ul,
+        .summary-preview ol {
+            padding-left: 25px;
+            margin-bottom: 12px;
+        }
+
+        .summary-preview blockquote {
+            border-left: 4px solid #0d6efd;
+            padding-left: 12px;
+            color: #6c757d;
+        }
 </style>
 
 <div class="container-fluid document-page">
@@ -826,11 +860,13 @@
                             Generated Summary
                         </label>
 
-                        <textarea class="form-control"
-                                  id="summaryPreview"
-                                  rows="12"
-                                  readonly
-                                  placeholder="Your AI-generated summary will appear here..."></textarea>
+                        <div id="summaryPreview"
+                             class="summary-preview border rounded p-3 bg-white"
+                             style="min-height: 300px; max-height: 500px; overflow-y: auto;">
+                            <span class="text-muted">
+                                Your AI-generated summary will appear here...
+                            </span>
+                        </div>
                     </div>
 
                     <div id="summaryStatus"
@@ -1498,7 +1534,10 @@
                 return;
             }
 
-            summaryPreview.value = "";
+                summaryPreview.innerHTML = `
+                <span class="text-muted">
+                    Your AI-generated summary will appear here...
+                </span>`;
             summaryInstructions.value = "";
             summaryType.value = "Brief";
 
@@ -1534,7 +1573,7 @@
             summaryStatus.textContent =
                 "AI is summarizing your document. Please wait...";
 
-            summaryPreview.value = "";
+           summaryPreview.innerHTML = "";
             generatedSummary = "";
 
             try {
@@ -1573,7 +1612,10 @@
                     throw new Error("AI returned an empty summary.");
                 }
 
-                summaryPreview.value = generatedSummary;
+               const formattedSummary = marked.parse(generatedSummary);
+
+                    summaryPreview.innerHTML =
+                        DOMPurify.sanitize(formattedSummary);
 
                 btnApplySummary.disabled = false;
 
@@ -1607,8 +1649,7 @@
         );
 
 
-        // Apply Summary to Quill Editor
-        btnApplySummary.addEventListener("click", function () {
+                btnApplySummary.addEventListener("click", function () {
 
             if (!generatedSummary) {
                 return;
@@ -1622,64 +1663,57 @@
                 return;
             }
 
-            // Convert plain-text summary into Quill editor content.
-            const summaryLines = generatedSummary
-                .split(/\r?\n/)
-                .map(line => line.trim())
-                .filter(line => line.length > 0);
+            try {
 
-            const delta = [];
+                // Convert Markdown summary into HTML.
+                const formattedSummary = marked.parse(generatedSummary);
 
-            summaryLines.forEach(line => {
+                // Sanitize generated HTML.
+                const safeHtml = DOMPurify.sanitize(formattedSummary);
 
-                if (/^[-•*]\s+/.test(line)) {
+                // Convert HTML into Quill Delta.
+                const delta = quill.clipboard.convert({
+                    html: safeHtml
+                });
 
-                    delta.push({
-                        insert: line.replace(/^[-•*]\s+/, "") + "\n",
-                        attributes: { list: "bullet" }
-                    });
+                // Replace the entire editor content.
+                quill.setContents(delta, "user");
 
-                }
-                else if (/^\d+[.)]\s+/.test(line)) {
+                // Move cursor to the beginning.
+                quill.setSelection(0, 0, "user");
 
-                    delta.push({
-                        insert: line.replace(/^\d+[.)]\s+/, "") + "\n",
-                        attributes: { list: "ordered" }
-                    });
+                // Close modal.
+                summarizationModal.hide();
 
-                }
-                else {
+                // Focus editor.
+                quill.focus();
 
-                    delta.push({
-                        insert: line + "\n"
-                    });
+                generatedSummary = "";
 
-                }
+            }
+            catch (error) {
 
-            });
+                console.error("Apply Summary Error:", error);
 
-            // Replace the complete document.
-            quill.setContents(delta, "user");
+                alert("Unable to apply the generated summary.");
 
-            // Move cursor to beginning.
-            quill.setSelection(0, 0, "user");
-
-            // Close modal.
-            summarizationModal.hide();
-
-            quill.focus();
-
-            generatedSummary = "";
+            }
 
         });
 
+      
+
 
         // Reset modal when closed
-        summarizationModalElement.addEventListener(
+     summarizationModalElement.addEventListener(
             "hidden.bs.modal",
             function () {
 
-                summaryPreview.value = "";
+                summaryPreview.innerHTML = `
+                    <span class="text-muted">
+                        Your AI-generated summary will appear here...
+                    </span>`;
+
                 summaryInstructions.value = "";
                 summaryStatus.textContent = "";
 
@@ -1688,6 +1722,11 @@
                 generatedSummary = "";
 
                 btnApplySummary.disabled = true;
+
+                btnGenerateSummary.disabled = false;
+
+                btnGenerateSummary.innerHTML =
+                    '<i class="bi bi-stars me-1"></i> Generate Summary';
 
             }
         );
