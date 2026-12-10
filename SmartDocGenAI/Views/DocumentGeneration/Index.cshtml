@@ -604,6 +604,13 @@
                                 AI Enhance
                             </button>
 
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    id="btnAISummarize">
+                                <i class="bi bi-file-earmark-text me-1"></i>
+                                AI Summarize
+                            </button>
+
                             <!-- Save Document -->
                             <button type="button"
                                     class="btn btn-success"
@@ -766,6 +773,99 @@
 
         </div>
 
+    </div>
+
+    <div class="modal fade"
+         id="aiSummarizationModal"
+         tabindex="-1"
+         aria-labelledby="aiSummarizationModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="aiSummarizationModalLabel">
+                        <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                        AI Document Summarization
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Summary Type
+                        </label>
+
+                        <select class="form-select" id="summaryType">
+                            <option value="Brief">Brief Summary</option>
+                            <option value="Detailed">Detailed Summary</option>
+                            <option value="Key Points">Key Points</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Additional Instructions
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="summaryInstructions"
+                                  rows="2"
+                                  placeholder="Optional instructions..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Generated Summary
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="summaryPreview"
+                                  rows="12"
+                                  readonly
+                                  placeholder="Your AI-generated summary will appear here..."></textarea>
+                    </div>
+
+                    <div id="summaryStatus"
+                         class="small text-muted">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="btnGenerateSummary">
+                        <i class="bi bi-stars me-1"></i>
+                        Generate Summary
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-dark"
+                            id="btnApplySummary"
+                            disabled>
+                        <i class="bi bi-check-circle me-1"></i>
+                        Apply Summary
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1362,6 +1462,236 @@
 
             }
         );
+
+
+
+
+
+        // ========================================
+        // AI DOCUMENT SUMMARIZATION
+        // ========================================
+
+        const btnAISummarize = document.getElementById("btnAISummarize");
+        const btnGenerateSummary = document.getElementById("btnGenerateSummary");
+        const btnApplySummary = document.getElementById("btnApplySummary");
+
+        const summaryType = document.getElementById("summaryType");
+        const summaryInstructions = document.getElementById("summaryInstructions");
+        const summaryPreview = document.getElementById("summaryPreview");
+        const summaryStatus = document.getElementById("summaryStatus");
+
+        const summarizationModalElement =
+            document.getElementById("aiSummarizationModal");
+
+        const summarizationModal =
+            new bootstrap.Modal(summarizationModalElement);
+
+        let generatedSummary = "";
+
+        // Open summarization modal
+        btnAISummarize.addEventListener("click", function () {
+
+            const documentContent = quill.getText().trim();
+
+            if (!documentContent) {
+                alert("Please generate or enter document content first.");
+                return;
+            }
+
+            summaryPreview.value = "";
+            summaryInstructions.value = "";
+            summaryType.value = "Brief";
+
+            generatedSummary = "";
+
+            btnApplySummary.disabled = true;
+
+            summaryStatus.textContent = "";
+
+            summarizationModal.show();
+        });
+
+
+        // Generate Summary
+        async function generateDocumentSummary() {
+
+            const content = quill.getSemanticHTML();
+
+            const selectedSummaryType = summaryType.value;
+            const additionalInstructions = summaryInstructions.value.trim();
+
+            if (!content || !quill.getText().trim()) {
+                summaryStatus.textContent = "Document content is required.";
+                return;
+            }
+
+            btnGenerateSummary.disabled = true;
+            btnApplySummary.disabled = true;
+
+            btnGenerateSummary.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+
+            summaryStatus.textContent =
+                "AI is summarizing your document. Please wait...";
+
+            summaryPreview.value = "";
+            generatedSummary = "";
+
+            try {
+
+                const token = document.querySelector(
+                    '#saveDocumentForm input[name="__RequestVerificationToken"]'
+                )?.value;
+
+                const response = await fetch(
+                    '@Url.Action("Summarize", "DocumentSummarization")',
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": token
+                        },
+                        body: JSON.stringify({
+                            content: content,
+                            summaryType: selectedSummaryType,
+                            additionalInstructions: additionalInstructions
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Unable to summarize document."
+                    );
+                }
+
+                generatedSummary = result.data.summary;
+
+                if (!generatedSummary) {
+                    throw new Error("AI returned an empty summary.");
+                }
+
+                summaryPreview.value = generatedSummary;
+
+                btnApplySummary.disabled = false;
+
+                summaryStatus.textContent =
+                    "Summary generated successfully. Review before applying.";
+
+            }
+            catch (error) {
+
+                console.error("AI Summarization Error:", error);
+
+                summaryStatus.textContent = error.message ||
+                    "An error occurred while summarizing the document.";
+
+            }
+            finally {
+
+                btnGenerateSummary.disabled = false;
+
+                btnGenerateSummary.innerHTML =
+                    '<i class="bi bi-stars me-1"></i> Generate Summary';
+
+            }
+        }
+
+
+        // Generate button click
+        btnGenerateSummary.addEventListener(
+            "click",
+            generateDocumentSummary
+        );
+
+
+        // Apply Summary to Quill Editor
+        btnApplySummary.addEventListener("click", function () {
+
+            if (!generatedSummary) {
+                return;
+            }
+
+            const confirmation = confirm(
+                "Are you sure you want to replace the entire document with this summary?"
+            );
+
+            if (!confirmation) {
+                return;
+            }
+
+            // Convert plain-text summary into Quill editor content.
+            const summaryLines = generatedSummary
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            const delta = [];
+
+            summaryLines.forEach(line => {
+
+                if (/^[-•*]\s+/.test(line)) {
+
+                    delta.push({
+                        insert: line.replace(/^[-•*]\s+/, "") + "\n",
+                        attributes: { list: "bullet" }
+                    });
+
+                }
+                else if (/^\d+[.)]\s+/.test(line)) {
+
+                    delta.push({
+                        insert: line.replace(/^\d+[.)]\s+/, "") + "\n",
+                        attributes: { list: "ordered" }
+                    });
+
+                }
+                else {
+
+                    delta.push({
+                        insert: line + "\n"
+                    });
+
+                }
+
+            });
+
+            // Replace the complete document.
+            quill.setContents(delta, "user");
+
+            // Move cursor to beginning.
+            quill.setSelection(0, 0, "user");
+
+            // Close modal.
+            summarizationModal.hide();
+
+            quill.focus();
+
+            generatedSummary = "";
+
+        });
+
+
+        // Reset modal when closed
+        summarizationModalElement.addEventListener(
+            "hidden.bs.modal",
+            function () {
+
+                summaryPreview.value = "";
+                summaryInstructions.value = "";
+                summaryStatus.textContent = "";
+
+                summaryType.value = "Brief";
+
+                generatedSummary = "";
+
+                btnApplySummary.disabled = true;
+
+            }
+        );
+
 
         });
 
