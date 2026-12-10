@@ -41,6 +41,9 @@ namespace SmartDocGenAI.Infrastructure
             services.AddScoped<
                 IDocumentStorageService,
                 DocumentStorageService>();
+            services.AddScoped<
+                IAIDocumentEnhancementService,
+                AIDocumentEnhancementService>();
 
             return services;
         }

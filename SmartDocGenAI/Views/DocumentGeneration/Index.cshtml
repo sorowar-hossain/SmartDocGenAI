@@ -596,9 +596,18 @@
                         </div>
 
                         <div class="editor-actions">
+                            <!-- AI Enhance -->
                             <button type="button"
-                                    id="btnSaveDocument"
-                                    class="btn btn-primary">
+                                    class="btn btn-outline-info"
+                                    id="btnAIEnhance">
+                                <i class="bi bi-stars me-1"></i>
+                                AI Enhance
+                            </button>
+
+                            <!-- Save Document -->
+                            <button type="button"
+                                    class="btn btn-success"
+                                    id="btnSaveDocument">
                                 <i class="bi bi-save me-1"></i>
                                 Save Document
                             </button>
@@ -631,7 +640,133 @@
         </div>
 
     </div>
+    <div class="modal fade"
+         id="aiEnhancementModal"
+         tabindex="-1"
+         aria-labelledby="aiEnhancementModalLabel"
+         aria-hidden="true">
 
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title"
+                        id="aiEnhancementModalLabel">
+
+                        <i class="bi bi-stars text-primary me-2"></i>
+                        AI Document Enhancement
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Enhancement Instruction
+                        </label>
+
+                        <select class="form-select"
+                                id="enhancementInstruction">
+
+                            <option value="Improve the writing quality and clarity.">
+                                Improve Writing
+                            </option>
+
+                            <option value="Fix grammar, spelling, and punctuation errors.">
+                                Fix Grammar
+                            </option>
+
+                            <option value="Rewrite professionally using a formal business tone.">
+                                Rewrite Professionally
+                            </option>
+
+                            <option value="Expand the content with more relevant details without inventing facts.">
+                                Expand Content
+                            </option>
+
+                            <option value="Summarize the content while preserving the key information.">
+                                Summarize Content
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Original Text
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="originalEnhancementText"
+                                  rows="5"
+                                  readonly>
+                    </textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            AI Enhanced Preview
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="enhancedPreviewText"
+                                  rows="7"
+                                  readonly
+                                  placeholder="AI enhanced content will appear here...">
+                    </textarea>
+
+                    </div>
+
+                    <div id="enhancementStatus"
+                         class="small text-muted">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="btnGenerateEnhancement">
+                        <i class="bi bi-stars me-1"></i>
+                        Generate Enhancement
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-dark"
+                            id="btnApplyEnhancement"
+                            disabled>
+                        <i class="bi bi-check-circle me-1"></i>
+                        Apply Changes
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 </div>
 
 <!-- Export Forms -->
@@ -918,6 +1053,315 @@
                     form.submit();
 
                 });
+
+
+                        // =========================================
+        // AI DOCUMENT ENHANCEMENT
+        // =========================================
+
+        let lastSelectedRange = null;
+        let selectedRange = null;
+        let enhancedResult = "";
+
+        // DOM elements
+        const btnAIEnhance =
+            document.getElementById("btnAIEnhance");
+
+        const btnGenerateEnhancement =
+            document.getElementById("btnGenerateEnhancement");
+
+        const btnApplyEnhancement =
+            document.getElementById("btnApplyEnhancement");
+
+        const enhancementModalElement =
+            document.getElementById("aiEnhancementModal");
+
+        const enhancementModal =
+            new bootstrap.Modal(enhancementModalElement);
+
+        const enhancementInstruction =
+            document.getElementById("enhancementInstruction");
+
+        const originalEnhancementText =
+            document.getElementById("originalEnhancementText");
+
+        const enhancedPreviewText =
+            document.getElementById("enhancedPreviewText");
+
+        const enhancementStatus =
+            document.getElementById("enhancementStatus");
+
+
+        // =========================================
+        // TRACK QUILL TEXT SELECTION
+        // =========================================
+
+        quill.on("selection-change", function (range) {
+
+            // A collapsed selection means the user moved
+            // the cursor or clicked elsewhere in the editor.
+            if (range) {
+                lastSelectedRange =
+                    range.length > 0 ? range : null;
+            }
+
+        });
+
+
+        // =========================================
+        // OPEN AI ENHANCEMENT MODAL
+        // =========================================
+
+        btnAIEnhance.addEventListener("click", function () {
+
+            const currentRange = quill.getSelection();
+
+            selectedRange =
+                currentRange && currentRange.length > 0
+                    ? currentRange
+                    : lastSelectedRange;
+
+            if (!selectedRange || selectedRange.length === 0) {
+
+                alert("Please select some text in the document first.");
+
+                return;
+            }
+
+            const selectedText = quill.getText(
+                selectedRange.index,
+                selectedRange.length
+            );
+
+            if (!selectedText.trim()) {
+
+                alert("Please select valid text.");
+
+                return;
+            }
+
+            // Populate original text
+            originalEnhancementText.value = selectedText;
+
+            // Reset previous result
+            enhancedPreviewText.value = "";
+            enhancementStatus.textContent = "";
+            enhancedResult = "";
+
+            // Reset buttons
+            btnGenerateEnhancement.disabled = false;
+            btnApplyEnhancement.disabled = true;
+
+            btnGenerateEnhancement.innerHTML =
+                '<i class="bi bi-stars me-1"></i> Generate Enhancement';
+
+            enhancementModal.show();
+
+        });
+
+
+        // =========================================
+        // GENERATE AI ENHANCEMENT
+        // =========================================
+
+        async function enhanceSelectedText() {
+
+            const selectedText =
+                originalEnhancementText.value.trim();
+
+            const instruction =
+                enhancementInstruction.value;
+
+            if (!selectedText) {
+
+                enhancementStatus.textContent =
+                    "Please provide text to enhance.";
+
+                return;
+            }
+
+            // Reset preview
+            enhancedPreviewText.value = "";
+            enhancedResult = "";
+
+            btnApplyEnhancement.disabled = true;
+            btnGenerateEnhancement.disabled = true;
+
+            btnGenerateEnhancement.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+
+            enhancementStatus.textContent =
+                "Gemma is enhancing your content. Please wait...";
+
+            try {
+
+                // Get antiforgery token
+                const tokenElement = document.querySelector(
+                    '#saveDocumentForm input[name="__RequestVerificationToken"]'
+                );
+
+                if (!tokenElement) {
+                    throw new Error("Antiforgery token not found.");
+                }
+
+                const token = tokenElement.value;
+
+                // Call enhancement API
+                const response = await fetch(
+                    '@Url.Action("Enhance", "DocumentEnhancement")',
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": token
+                        },
+
+                        body: JSON.stringify({
+                            selectedText: selectedText,
+                            instruction: instruction
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+                        result.message ||
+                        "Unable to enhance the selected text."
+                    );
+                }
+
+                const enhancedText =
+                    result.data?.enhancedText;
+
+                if (!enhancedText || !enhancedText.trim()) {
+
+                    throw new Error("AI returned an empty result.");
+                }
+
+                // Store AI response
+                enhancedResult = enhancedText.trim();
+
+                // Display preview
+                enhancedPreviewText.value = enhancedResult;
+
+                enhancementStatus.textContent =
+                    "Enhancement completed successfully. Review the preview before applying.";
+
+                btnApplyEnhancement.disabled = false;
+
+            }
+            catch (error) {
+
+                console.error("AI Enhancement Error:", error);
+
+                enhancementStatus.textContent =
+                    error.message || "An unexpected error occurred.";
+
+            }
+            finally {
+
+                btnGenerateEnhancement.disabled = false;
+
+                btnGenerateEnhancement.innerHTML =
+                    '<i class="bi bi-stars me-1"></i> Generate Enhancement';
+
+            }
+
+        }
+
+
+        // =========================================
+        // GENERATE BUTTON CLICK EVENT
+        // =========================================
+
+        btnGenerateEnhancement.addEventListener(
+            "click",
+            enhanceSelectedText
+        );
+
+
+        // =========================================
+        // APPLY ENHANCEMENT TO QUILL
+        // =========================================
+
+        btnApplyEnhancement.addEventListener("click", function () {
+
+            if (!selectedRange || !enhancedResult.trim()) {
+                return;
+            }
+
+            // Get the original formatting at the start
+            // of the selected text.
+            const originalFormat = quill.getFormat(
+                selectedRange.index,
+                1
+            );
+
+            // Remove selected text
+            quill.deleteText(
+                selectedRange.index,
+                selectedRange.length,
+                "user"
+            );
+
+            // Insert enhanced text using the original
+            // starting inline formatting.
+            quill.insertText(
+                selectedRange.index,
+                enhancedResult,
+                originalFormat,
+                "user"
+            );
+
+            // Move cursor after inserted text
+            quill.setSelection(
+                selectedRange.index + enhancedResult.length,
+                0,
+                "silent"
+            );
+
+            // Close modal
+            enhancementModal.hide();
+
+            // Focus editor
+            quill.focus();
+
+            // Clear temporary state
+            selectedRange = null;
+            lastSelectedRange = null;
+            enhancedResult = "";
+
+        });
+
+
+        // =========================================
+        // RESET MODAL WHEN CLOSED
+        // =========================================
+
+        enhancementModalElement.addEventListener(
+            "hidden.bs.modal",
+            function () {
+
+                selectedRange = null;
+                enhancedResult = "";
+
+                originalEnhancementText.value = "";
+                enhancedPreviewText.value = "";
+
+                enhancementStatus.textContent = "";
+
+                btnGenerateEnhancement.disabled = false;
+                btnApplyEnhancement.disabled = true;
+
+                btnGenerateEnhancement.innerHTML =
+                    '<i class="bi bi-stars me-1"></i> Generate Enhancement';
+
+            }
+        );
 
         });
 
